@@ -1,0 +1,33 @@
+dist/
+.venv/
+__pycache__/
+*.pyc
+*.pkl
+*.DS_Store
+.pytest_cache/
+.vscode/
+.ipynb_checkpoints/
+
+# Generated outputs
+.coverage
+*.pdf
+*.svg
+*.csv
+*.parquet
+*.png
+experiments/**/figures/
+experiments/**/results.*
+experiments/**/run_info.json
+
+# AI/agent config
+.ai/
+.claude/
+.codex/
+.cursor/
+.windsurf/
+.junie/
+.clinerules
+aider.conf.yml
+AGENTS.md
+CLAUDE.md
+skills/

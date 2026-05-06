@@ -1,0 +1,34 @@
+[project]
+name = "toybench"
+version = "0.1.0"
+description = "Experiments and benchmarks for the Occhio paper"
+requires-python = ">=3.10"
+dependencies = [
+    "occhio @ git+https://github.com/OliverSieweke/occhio",
+    "torch>=2.10.0",
+    "numpy>=1.26",
+    "plotly>=6.6.0",
+    "scipy>=1.15.3",
+    "sae-lens>=6.38.0",
+    "pandas>=2.3.3",
+    "tqdm>=4.67.3",
+    "huggingface-hub>=0.36.2",
+    "safetensors>=0.4.0",
+    "networkx>=3.0",
+    "kaleido>=1.2.0",
+    "ipykernel>=7.2.0",
+    "jupyterlab>=4.5.3",
+]
+
+[build-system]
+requires = ["uv_build"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "ruff>=0.15.0",
+    "pytest>=9.0.2",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
