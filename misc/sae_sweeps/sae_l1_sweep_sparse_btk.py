@@ -1096,5 +1096,3 @@ for _mk, _mfig in metric_figs.items():
     _mfig.write_image(os.path.join(_fig_dir, f"sae_{_mk}_vs_l0.pdf"), engine="kaleido")
     _mfig.write_image(os.path.join(_fig_dir, f"sae_{_mk}_vs_l0.svg"), engine="kaleido")
 print(f"Saved to {_fig_dir}/")
-
-# %%

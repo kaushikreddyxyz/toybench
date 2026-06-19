@@ -534,5 +534,3 @@ os.makedirs(_fig_dir, exist_ok=True)
 fig_main.write_image(os.path.join(_fig_dir, "sae_main_metrics.pdf"), engine="kaleido")
 fig_main.write_image(os.path.join(_fig_dir, "sae_main_metrics.svg"), engine="kaleido")
 print(f"Saved to {_fig_dir}/")
-
-# %%

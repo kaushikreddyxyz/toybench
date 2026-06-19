@@ -1,3 +1,7 @@
+"""Toy experiment training an autoencoder on a simplicial-complex feature
+distribution, then fitting an SAE and comparing recovered dictionary elements
+to the ground-truth features."""
+
 # %%
 import random
 
@@ -716,5 +720,3 @@ fig4.update_layout(
     height=700,
 )
 fig4
-
-# %%

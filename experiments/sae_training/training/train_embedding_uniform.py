@@ -1,3 +1,10 @@
+"""Train toy embedding models on sparsely-active uniform feature distributions.
+
+Sweeps over autoencoder types and feature counts (with fixed hidden width),
+fitting each configuration so the resulting embedding geometry can be analyzed
+later. Trained model grids are saved to disk for downstream evaluation.
+"""
+
 # %%
 from pathlib import Path
 
@@ -48,6 +55,7 @@ def create_model(params):
             n_features=int(params["Features"]),
             p_active=firing_probs,
             generator=generator,
+            device=DEVICE,
         ),
         device=DEVICE,
     )

@@ -1,3 +1,11 @@
+"""Analyze the targeted matching-pursuit benchmark sweep for one feature distribution.
+
+Loads the swept benchmark results and explores how F1, MCC, precision, and recall
+vary with the SAE effective sparsity (L0), regime, and matching-pursuit settings.
+Produces interactive plots summarizing these marginal effects for the focus
+distribution.
+"""
+
 # %%
 import pandas as pd
 import plotly.express as px

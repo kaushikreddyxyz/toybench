@@ -1,3 +1,6 @@
+"""Explore superposition and feature geometry in toy models trained on
+correlated pairs of features across varying sparsity and correlation."""
+
 # %%
 import torch
 

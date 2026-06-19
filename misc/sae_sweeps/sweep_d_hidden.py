@@ -417,4 +417,3 @@ for r in results:
         f" | {m['f1_macro']:>13.4f} {m['mcc']:>6.3f} {m['r2']:>6.3f} {m['l0']:>5.1f} {m['dead']:>4}"
         f" | {b['f1_macro']:>12.4f} {b['mcc']:>6.3f} {b['r2']:>6.3f} {b['l0']:>5.1f} {b['dead']:>4}"
     )
-# %%

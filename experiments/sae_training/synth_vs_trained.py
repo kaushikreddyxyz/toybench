@@ -1,3 +1,11 @@
+"""Compare constructed (synthetic) autoencoders against trained SAEs on a toy model.
+
+Builds a toy model with a sparse-uniform feature distribution and a fixed autoencoder
+(tied linear ReLU or a synthetic AE), then trains several SAE variants on its hidden
+activations. Evaluates and plots classification metrics and representation geometry to
+contrast trained-vs-constructed embeddings.
+"""
+
 # %%
 import numpy as np
 import torch
@@ -17,7 +25,6 @@ from sae_lens import (
     MatchingPursuitTrainingSAE,
     MatchingPursuitTrainingSAEConfig,
 )
-from occhio.visualization_2 import RepresentationPlot
 from occhio.visualization_2.core import CompositePlot
 from occhio.visualization_2.plots import SAEClassificationMetricsPlot
 from occhio.visualization_2.plots.sae_classification_metric import (
@@ -32,8 +39,6 @@ DEVICE = "mps"
 # %%
 # Monkey-patch for MPS compatibility: BatchTopKTrainingSAE uses float64 for topk_threshold,
 # which MPS doesn't support. We patch torch.tensor to downgrade float64 to float32 on MPS.
-import torch
-
 _original_torch_tensor = torch.tensor
 
 
@@ -69,7 +74,6 @@ firing_probs = torch.tensor(firing_probs, dtype=torch.float32)
 from enum import Enum
 
 
-# [2026-03-19 | OliverSieweke] TODO: Define this in occhio directly.
 class AutoencoderType(Enum):
     TiedLinearRelu = TiedLinearRelu.__name__
     SynthAE = SynthAE.__name__
@@ -189,8 +193,8 @@ composite_plot = CompositePlot(
 
 composite_plot(grid, height=800)
 
-# [2026-03-19 | OliverSieweke] TODO: add x axis description
-# [2026-03-19 | OliverSieweke] TODO: add title with number of features etc.
+# TODO: add x axis description
+# TODO: add title with number of features etc.
 
 # %%
 composite_plot_2 = CompositePlot(
@@ -209,15 +213,6 @@ composite_plot_2 = CompositePlot(
 composite_plot_2(grid, height=800)
 
 # %%
-import importlib
-import occhio.visualization_2.core.figure_wrappers
-import occhio.visualization_2.core.base_plot
-import occhio.visualization_2.plots.representation
-
-importlib.reload(occhio.visualization_2.core.figure_wrappers)
-importlib.reload(occhio.visualization_2.core.base_plot)
-importlib.reload(occhio.visualization_2.plots.representation)
-
 from occhio.visualization_2.plots.representation import RepresentationPlot
 
 plot = RepresentationPlot()

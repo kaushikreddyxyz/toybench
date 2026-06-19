@@ -1,5 +1,11 @@
 # %%
-"""TiedLinearRelu on SparseUniform — basic experiment boilerplate."""
+"""Probe the SparseUniform synthetic feature distribution.
+
+Trains a tied linear ReLU autoencoder on SparseUniform features, then fits
+both a standard and a Matryoshka SAE on the learned representations. Produces
+per-feature reconstruction/F1 diagnostics, feature-collapse and correlation-vs-
+interference plots, and SAE recovery metrics (L0, MCC, F1, R2, purity).
+"""
 
 import torch
 import numpy as np
@@ -452,5 +458,3 @@ with torch.no_grad():
 
 print(f"[Matryoshka, by hand] prec={prec_m.mean():.4f}, reca={rec_m.mean():.4f}")
 print(f"L0={l0_m:.1f}  MCC={mcc_m:.4f}  F1={f1_m:.4f}  R²={r2_m:.4f}")
-
-# %%

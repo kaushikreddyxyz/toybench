@@ -311,10 +311,6 @@ fig.update_layout(
 fig.show()
 
 # %% --- SAE training ---
-import importlib
-import occhio.sae.sae
-
-importlib.reload(occhio.sae.sae)
 from occhio.sae.sae import SAESimple
 
 N_DICT = 2 * N_FEATURES  # overcomplete dictionary
@@ -654,5 +650,3 @@ fig.update_layout(
     yaxis_title="Mean Ricci scalar (when feature active)",
 )
 fig.show()
-
-# %%

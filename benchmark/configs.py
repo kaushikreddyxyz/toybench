@@ -1,3 +1,11 @@
+"""Benchmark configuration: distribution names, HF repositories and SAE sweeps.
+
+Defines the eight feature distributions, the Hugging Face repositories that host
+the published samples and trained autoencoders, and the Sparse Autoencoder
+configurations (ReLU/Standard, BatchTopK, Matryoshka BatchTopK and Matching
+Pursuit) evaluated by the benchmark, including the per-distribution defaults.
+"""
+
 from enum import Enum, unique
 from itertools import product
 from typing import Callable
@@ -16,9 +24,8 @@ from sae_lens import (
 from occhio import ToyModel
 from occhio.toy_model import SAEEntry
 
-# [2026-03-25 | OliverSieweke] TODO: Only keep one for both here
-OCCHIO_HF_DISTRIBUTIONS_REPO = "kaushikreddyxyz/occhio-distributions"
-OCCHIO_HF_MODELS_REPO = "kaushikreddyxyz/occhio-models"
+OCCHIO_HF_DISTRIBUTIONS_REPO = "kaushikreddyxyz/toybench-distributions"
+OCCHIO_HF_MODELS_REPO = "kaushikreddyxyz/toybench-models"
 
 
 @unique
@@ -210,7 +217,7 @@ def default_benchmark_saes() -> BenchmarkSAEsInput:
                     MatchingPursuitTrainingSAEConfig(
                         d_in=100,
                         d_sae=648,
-                        max_iterations=2,  # check for higher
+                        max_iterations=2,
                     )
                 ),
                 type="MatchingPursuit",

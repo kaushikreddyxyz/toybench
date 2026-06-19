@@ -1,3 +1,6 @@
+"""Toy model on a 2D simplicial-complex feature distribution: train an autoencoder,
+then fit an SAE on its hidden activations and compare recovered directions to ground truth."""
+
 # %%
 import torch
 import plotly.express as px
@@ -346,4 +349,3 @@ px.imshow(
     title="SAE dict elements decoded to feature space (matched order)",
     aspect="auto",
 ).show()
-# %%

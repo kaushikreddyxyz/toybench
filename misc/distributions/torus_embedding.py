@@ -162,7 +162,6 @@ px.imshow(
 ).show()
 
 # %%
-# %%
 WWt = W @ W.T
 px.imshow(
     WWt,
@@ -171,5 +170,3 @@ px.imshow(
     color_continuous_scale="RdBu_r",
     color_continuous_midpoint=0,
 ).show()
-
-# %%

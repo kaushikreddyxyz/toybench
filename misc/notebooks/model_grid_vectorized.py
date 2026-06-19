@@ -1,3 +1,6 @@
+"""Sweep toy autoencoder models over a grid of feature density and importance
+to explore phase-change behavior, using vectorized grid fitting."""
+
 # %%
 from typing import Dict, Any
 import torch

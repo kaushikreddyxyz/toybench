@@ -1,4 +1,10 @@
-"""Train all distributions and save corr-vs-interference plots to plots/."""
+"""Probe how learned feature interference relates to empirical feature correlation.
+
+For each synthetic feature distribution, this script trains a toy autoencoder
+model, then compares the empirical pairwise correlations of the sampled features
+against the model's learned pairwise interferences. The resulting scatter plots
+(with fitted trend and summary statistics) are saved to ``plots/``.
+"""
 
 from pathlib import Path
 import random

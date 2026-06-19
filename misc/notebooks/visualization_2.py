@@ -1,3 +1,9 @@
+"""Explore the visualization_2 plotting API on toy model grids.
+
+Trains a grid of toy models over sparsity/correlation and renders embedding,
+representation, and composite plots.
+"""
+
 # %%
 import torch
 
@@ -52,45 +58,18 @@ grid.fit(4000)
 plot_embedding(grid)
 
 # %%
-import importlib
-import occhio.visualization_2.core
-import occhio.visualization_2.plots
-
-importlib.reload(occhio.visualization_2.core)
-importlib.reload(occhio.visualization_2.plots)
 from occhio.visualization_2.plots.embedding import EmbeddingPlot
 
 plot_embedding_2 = EmbeddingPlot()
 plot_embedding_2(grid)
 
 # %%
-import importlib
-import occhio.visualization_2.core.base
-import occhio.visualization_2.embedding
-import occhio.visualization_2.representation
-
-importlib.reload(occhio.visualization_2.base)
-importlib.reload(occhio.visualization_2.embedding)
-importlib.reload(occhio.visualization_2.representation)
 from occhio.visualization_2.representation import RepresentationPlot
 
 plot_representation_2 = RepresentationPlot()
 plot_representation_2(grid)
 
 # %%
-import importlib
-
-import occhio.visualization_2.core.base_plot
-import occhio.visualization_2.core.composite_plot
-import occhio.visualization_2.plots.representation
-import occhio.visualization_2.plots.embedding
-
-importlib.reload(occhio.visualization_2.core.base_plot)
-importlib.reload(occhio.visualization_2.core.composite_plot)
-importlib.reload(occhio.visualization_2.plots.representation)
-importlib.reload(occhio.visualization_2.plots.embedding)
-
-# Import AFTER reload
 from occhio.visualization_2.core.composite_plot import CompositePlot, Span
 from occhio.visualization_2.plots import EmbeddingPlot, RepresentationPlot
 

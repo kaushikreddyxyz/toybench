@@ -1,3 +1,6 @@
+"""Train a compute autoencoder to learn a sparse Markov transition matrix and
+analyze the learned geometry (feature norms, interference)."""
+
 # %%
 import torch
 import torch.nn.functional as F
@@ -134,5 +137,3 @@ fig.update_layout(
     title_text="Sparse Markov — Geometric Analysis (occhio-style)", height=400
 )
 fig.show()
-
-# %%

@@ -383,5 +383,3 @@ plot_embedding(mg).show()
 # %%
 plot_dynamic_scatter(losses_ce, hooks_ce[0], loss_stride=10).show()
 plot_dynamic_scatter(losses_mse, hooks_mse[0], loss_stride=10).show()
-
-# %%

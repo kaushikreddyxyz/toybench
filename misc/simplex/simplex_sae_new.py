@@ -1,3 +1,6 @@
+"""Train a toy model on a simplicial-complex distribution, then fit a simplex SAE
+on its hidden activations and evaluate feature recovery (MCC, detection, geometry)."""
+
 # %%
 import random
 
@@ -439,5 +442,3 @@ fig3.update_layout(
     height=700,
 )
 fig3.show()
-
-# %%

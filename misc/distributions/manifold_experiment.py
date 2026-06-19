@@ -1,3 +1,6 @@
+"""Explore how a tied linear ReLU toy model embeds manifold-structured features
+in hidden space, then train an SAE on those representations and evaluate recovery."""
+
 # %%
 import torch
 import plotly.express as px
@@ -393,5 +396,3 @@ fig.update_layout(
     width=1400,
 )
 fig.show()
-
-# %%

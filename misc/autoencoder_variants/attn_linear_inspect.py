@@ -312,5 +312,3 @@ fig4.update_layout(
     width=250 * n_heads,
 )
 fig4.show()
-
-# %%

@@ -1,6 +1,7 @@
-# %%
-from importlib import reload
+"""Exploratory experiments on toy models with DAG-structured feature distributions,
+examining superposition geometry, phase changes, and learning dynamics."""
 
+# %%
 from occhio.distributions import SparseUniform, DAGRandomWalkToRoot
 from occhio.model_grid import ModelGrid, Axis
 from occhio.toy_model import ToyModel

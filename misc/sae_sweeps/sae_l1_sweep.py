@@ -300,5 +300,3 @@ for name, tm in base_models:
         mean_f1 = f1_per.mean().item()
 
     print(f"{name:25s}  {mcc:8.4f}  {purity:8.4f}  {mean_f1:8.4f}")
-
-# %%

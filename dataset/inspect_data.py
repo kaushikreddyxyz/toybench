@@ -10,7 +10,7 @@ import torch
 from huggingface_hub import hf_hub_download
 from safetensors.torch import load_file
 
-REPO_ID = "kaushikreddyxyz/occhio-distributions"  # VALIDATE FROM REPO HERE
+REPO_ID = "kaushikreddyxyz/toybench-distributions"  # VALIDATE FROM REPO HERE
 
 DISTRIBUTIONS = [
     "sparse_uniform",

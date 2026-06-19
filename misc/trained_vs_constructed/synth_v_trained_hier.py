@@ -487,5 +487,3 @@ fig.update_layout(
 )
 style_fig(fig)
 fig.show()
-
-# %%

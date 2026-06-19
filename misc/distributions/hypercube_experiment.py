@@ -1,3 +1,6 @@
+"""Toy-model experiment on a hypercube feature distribution: train a tied
+autoencoder and an SAE, then visualise the learned feature geometry."""
+
 # %%
 import torch
 import plotly.express as px
@@ -381,4 +384,3 @@ px.imshow(
     title="SAE dict elements decoded to feature space",
     aspect="auto",
 ).show()
-# %%

@@ -1,3 +1,6 @@
+"""Explore the geometry of learned features in a toy autoencoder model
+across a range of feature-probability settings."""
+
 # %%
 import numpy as np
 import torch
@@ -48,10 +51,6 @@ model_grid = ModelGrid(
 model_grid.fit(n_epochs=15000)
 
 # %%
-import importlib
-import occhio.visualization.geometry
-
-importlib.reload(occhio.visualization.geometry)
 from occhio.visualization.geometry import plot_geometry
 
 fig = plot_geometry(model_grid)

@@ -791,5 +791,3 @@ print(f"  Precision:     {precision_per.mean():.4f}")
 print(f"  Recall:        {recall_per.mean():.4f}")
 print(f"  F1:            {f1_per.mean():.4f}")
 print(f"  FPR:           {fpr_per.mean():.4f}")
-
-# %%

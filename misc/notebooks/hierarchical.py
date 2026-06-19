@@ -1,3 +1,6 @@
+"""Toy-model experiments on hierarchically sparse features: embedding geometry,
+phase changes across importance/density, and superposition geometry sweeps."""
+
 # %%
 import torch
 from occhio.autoencoder import TiedLinearRelu
@@ -143,6 +146,3 @@ plot_geometry(grid_phase)
 
 # %%
 plot_geometry(grid_geo)
-
-# %%
-m

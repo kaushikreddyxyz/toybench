@@ -1,3 +1,11 @@
+"""Train a mix of SAE architectures on a model grid.
+
+Loads a pretrained embedding-training model grid, then trains several SAE
+families (Standard/L1, JumpReLU, BatchTopK, Matryoshka, Matching Pursuit) across
+sparsity-aware hyperparameter sweeps. The trained SAEs are evaluated and the
+resulting grid is saved for downstream analysis.
+"""
+
 # %%
 from pathlib import Path
 
@@ -24,7 +32,6 @@ DEVICE = "cpu"
 NAME = "uniform"
 N_FEATURES = [200, 300, 500, 700]
 N_HIDDEN = 64
-# %%
 # %%
 grid = ModelGrid.load(
     GRIDS_DIR / name_embedding_training(NAME, n_hidden=N_HIDDEN, n_features=N_FEATURES)
@@ -111,14 +118,13 @@ for model in grid.models.ravel():
 grid.evaluate_saes(verbose=True)
 
 # %%
-# %%
 grid.save(
     GRIDS_DIR
     / name_sae_evaluation(
         NAME,
         N_HIDDEN,
         n_features=N_FEATURES[2:3],
-        sae_labels=grid[0, 0].saes.keys(),
+        sae_labels=list(grid[0, 0].saes.keys()),
     ),
 )
 # %%

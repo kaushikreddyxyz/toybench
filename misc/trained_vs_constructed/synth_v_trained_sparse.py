@@ -1790,5 +1790,3 @@ _html = pio.to_html(fig, include_mathjax="cdn", full_html=True)  # type: ignore[
 with tempfile.NamedTemporaryFile("w", suffix=".html", delete=False) as _f:
     _f.write(_html)
     webbrowser.open("file://" + _f.name)
-
-# %%

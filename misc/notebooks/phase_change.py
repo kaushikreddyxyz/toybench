@@ -1,3 +1,6 @@
+"""Explore phase-change behavior in toy models by sweeping feature density and
+importance decay, then visualize the resulting phase diagram."""
+
 # %%
 import torch
 from torch import Generator

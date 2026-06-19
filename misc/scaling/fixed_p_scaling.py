@@ -12,10 +12,6 @@ We want to find the smallest N which doesn't go across the loss threshold.
 """
 
 # %%
-import importlib, reg_utils
-
-importlib.reload(reg_utils)
-# %%
 import numpy as np
 import torch
 import plotly.graph_objects as go
@@ -323,5 +319,3 @@ fig2.add_trace(
     )
 )
 fig2.show()
-
-# %%

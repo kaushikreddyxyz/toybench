@@ -1,6 +1,7 @@
-# %%
-import importlib
+"""Explore feature embeddings of toy autoencoder models across a grid of
+feature-probability and importance settings, and visualize the learned 2D embedding."""
 
+# %%
 import torch
 from torch import Generator
 

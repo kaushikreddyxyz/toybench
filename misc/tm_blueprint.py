@@ -1,3 +1,6 @@
+"""Blueprint script for training a small toy model autoencoder and visualizing
+its learned 2D feature embedding."""
+
 # %%
 from occhio import AutoEncoderBase
 from occhio.distributions import SparseUniform
@@ -36,4 +39,3 @@ emb = tm.W.detach().numpy()
 fig = px.scatter(x=emb[0], y=emb[1])
 fig.update_traces(marker=dict(size=10))
 fig.show()
-# %%

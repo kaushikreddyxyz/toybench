@@ -1,7 +1,9 @@
 # %%
-"""TiedLinearRelu on CorrelatedPairs — basic experiment boilerplate."""
-
-from sae_lens import SAE
+"""Simplicial-complex feature distribution: train a tied linear ReLU autoencoder
+on features sampled from a SimplicialComplexDistribution, then train an SAE on the
+autoencoder's hidden representation. Probes how the AE arranges correlated features
+(norms, dimensionalities, interference, collapse) and how well the SAE recovers the
+underlying features (MCC, F1, R^2, purity)."""
 
 import torch
 import numpy as np
@@ -59,6 +61,7 @@ BATCH_SIZE = 512
 FACE_DIM = 7
 N_FACES = 4 * (N_FEATURES // (FACE_DIM + 1))
 
+random.seed(SEED)  # make the random face construction reproducible
 all_verts = list(range(N_FEATURES))
 random.shuffle(all_verts)
 face_size = FACE_DIM + 1
@@ -181,7 +184,7 @@ fig.update_xaxes(title_text="Feature index", row=1, col=2)
 fig.update_yaxes(title_text="‖w‖", row=1, col=1)
 fig.update_yaxes(title_text="Dimensionality", row=1, col=2)
 fig.update_layout(
-    title=f"TiedLinearRelu — CorrelatedPairs (N={N_FEATURES}, D={D_HIDDEN})",
+    title=f"TiedLinearRelu — SimplicialComplex (N={N_FEATURES}, D={D_HIDDEN})",
     height=400,
     width=900,
 )

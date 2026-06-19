@@ -74,5 +74,3 @@ plot_dynamic_scatter(losses, hook_returns[0], loss_stride=20)
 
 # %%
 plot_dynamic_scatter(losses, hook_returns[1], loss_stride=20)
-
-# %%

@@ -1,3 +1,10 @@
+"""Train standard SAEs on synthetic embedding models and evaluate them.
+
+Loads a grid of trained embedding models, trains standard (L1-penalised)
+sparse autoencoders across a range of L1 coefficients for each model,
+evaluates the resulting SAEs, and saves the evaluated grid to disk.
+"""
+
 # %%
 from pathlib import Path
 
@@ -12,13 +19,13 @@ GRIDS_DIR = Path(__file__).parent.parent / "grids"
 DEVICE = "mps"
 NAME = "synth_sae_bench"
 N_HIDDEN = 64
-N_FEATURES = [200, 250, 300]
+N_FEATURES = [350, 400]
 # %%
 grid = ModelGrid.load(
     GRIDS_DIR / name_embedding_training(NAME, n_hidden=N_HIDDEN, n_features=N_FEATURES)
 )
 
-grid = grid[:, 2:3]  # 300
+grid = grid[:, 1:2]  # 400
 
 # %%
 l1_coefficients = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1]
@@ -46,7 +53,7 @@ grid.save(
     / name_sae_evaluation(
         NAME,
         N_HIDDEN,
-        n_features=[300],
+        n_features=[400],
         sae_labels=sae_labels,
         l1_coefficients=l1_coefficients,
     ),

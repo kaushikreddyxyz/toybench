@@ -1,3 +1,12 @@
+"""Shared helpers for the SAE-training experiments.
+
+Provides small utilities for constructing consistent, descriptive run names
+from experiment configuration (model size, feature counts, SAE labels, and
+sparsity coefficients) so that training runs and evaluations can be identified
+and grouped reliably.
+"""
+
+
 def name_embedding_training(
     name: str, n_hidden: int, n_features: list[int], history: bool = False
 ):

@@ -167,5 +167,3 @@ for intermediate in INTERMEDIATES:
         f"d={intermediate}: TiedMLP {n_tied}/{N_FEATURES}, "
         f"MLPEncoder(tied_init) {n_mlp}/{N_FEATURES} features with MSE < 0.5"
     )
-
-# %%

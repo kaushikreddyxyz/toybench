@@ -1,3 +1,10 @@
+"""Analyse the geometry of trained embeddings.
+
+Loads a saved model grid produced by an embedding-training run and visualizes
+how features are represented in the learned embedding space, including per-feature
+representations and overlays across the grid.
+"""
+
 # %%
 from pathlib import Path
 from experiments.sae_training.utils import name_embedding_training

@@ -140,5 +140,3 @@ ov.plot_feature_geometry(mg[:4, 0])
 
 # %%
 ov.plot_feature_geometry_3d(mg[0])
-
-# %%

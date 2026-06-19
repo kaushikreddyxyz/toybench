@@ -1,16 +1,18 @@
 # %%
-"""TiedLinearRelu on CorrelatedPairs — basic experiment boilerplate."""
+"""Power-law digraph synthetic feature distribution.
 
-from pygments.unistring import Po
-
-from sae_lens import SAE
+Defines a power-law digraph distribution of correlated features, trains a tied
+linear-ReLU toy autoencoder on it, and then trains an SAE on the autoencoder's
+hidden activations. Probes how the learned representation and the SAE behave on
+this distribution via feature norms/dimensionalities, collapse and interference
+diagnostics, and recovery metrics (L0, MCC, F1, R2, purity).
+"""
 
 import torch
 import numpy as np
 import plotly.graph_objects as go
 import plotly.express as px
 from plotly.subplots import make_subplots
-import random
 
 from occhio.autoencoder import TiedLinearRelu
 from occhio.distributions import PowerLawDigraph
@@ -150,7 +152,7 @@ fig.update_xaxes(title_text="Feature index", row=1, col=2)
 fig.update_yaxes(title_text="‖w‖", row=1, col=1)
 fig.update_yaxes(title_text="Dimensionality", row=1, col=2)
 fig.update_layout(
-    title=f"TiedLinearRelu — CorrelatedPairs (N={N_FEATURES}, D={D_HIDDEN})",
+    title=f"TiedLinearRelu — PowerLawDigraph (N={N_FEATURES}, D={D_HIDDEN})",
     height=400,
     width=900,
 )

@@ -1,14 +1,17 @@
 # %%
-"""TiedLinearRelu on CorrelatedPairs — basic experiment boilerplate."""
+"""Probe the torus synthetic feature distribution.
 
-from sae_lens import SAE
+Trains a tied-weight ReLU autoencoder (toy model) on features drawn from a
+torus distribution, then trains a sparse autoencoder on its hidden activations.
+Reports recovery metrics (round-trip F1, MCC, L0, R^2, purity) and produces
+diagnostic plots of feature geometry, collapse, and correlation vs. interference.
+"""
 
 import torch
 import numpy as np
 import plotly.graph_objects as go
 import plotly.express as px
 from plotly.subplots import make_subplots
-import random
 
 from occhio.autoencoder import TiedLinearRelu
 from occhio.distributions import TorusDistribution
@@ -147,7 +150,7 @@ fig.update_xaxes(title_text="Feature index", row=1, col=2)
 fig.update_yaxes(title_text="‖w‖", row=1, col=1)
 fig.update_yaxes(title_text="Dimensionality", row=1, col=2)
 fig.update_layout(
-    title=f"TiedLinearRelu — CorrelatedPairs (N={N_FEATURES}, D={D_HIDDEN})",
+    title=f"TiedLinearRelu — TorusDistribution (N={N_FEATURES}, D={D_HIDDEN})",
     height=400,
     width=900,
 )

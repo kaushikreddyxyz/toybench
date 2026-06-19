@@ -1,3 +1,10 @@
+"""Analyze the BatchTopK SAE benchmark sweep across feature distributions.
+
+Loads the aggregated sweep results and summarizes how reconstruction and
+detection metrics (F1, MCC, precision, recall, L0) vary with the sparsity
+parameter k for each distribution, producing summary tables and plots.
+"""
+
 # %%
 import pandas as pd
 import plotly.express as px

@@ -1,14 +1,16 @@
 # %%
-"""TiedLinearRelu on CorrelatedPairs — basic experiment boilerplate."""
-
-from sae_lens import SAE
+"""Spherical synthetic feature distribution: train a tied-linear ReLU toy model
+on features drawn from a smooth spherical manifold, then probe the learned
+representation. Reports autoencoder round-trip metrics, feature norms /
+dimensionalities, feature-collapse and correlation-vs-interference diagnostics,
+and finally trains a sparse autoencoder on the hidden activations to measure
+recovery (L0, MCC, F1, R^2, purity)."""
 
 import torch
 import numpy as np
 import plotly.graph_objects as go
 import plotly.express as px
 from plotly.subplots import make_subplots
-import random
 
 from occhio.autoencoder import TiedLinearRelu
 from occhio.distributions import SphericalDistribution
@@ -147,7 +149,7 @@ fig.update_xaxes(title_text="Feature index", row=1, col=2)
 fig.update_yaxes(title_text="‖w‖", row=1, col=1)
 fig.update_yaxes(title_text="Dimensionality", row=1, col=2)
 fig.update_layout(
-    title=f"TiedLinearRelu — CorrelatedPairs (N={N_FEATURES}, D={D_HIDDEN})",
+    title=f"TiedLinearRelu — Spherical (N={N_FEATURES}, D={D_HIDDEN})",
     height=400,
     width=900,
 )

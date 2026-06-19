@@ -1,6 +1,9 @@
-"""Shared styling constants and helpers for Kaushik experiment plots.
+"""Shared styling constants and helpers for the paper's experiment plots.
 
-All publication-ready plots import from here to stay visually consistent.
+Defines benchmark display names and ordering, SAE color/legend mappings,
+axis and figure styling, and small helpers for loading the combined result
+CSV and laying out multi-panel plotly figures. All publication-ready plot
+scripts import from here to stay visually consistent.
 """
 
 import os
@@ -25,13 +28,13 @@ def load_data() -> pd.DataFrame:
 def _find_csv() -> str:
     name = "hidden_200_l8_combined.csv"
 
-    if "__file__" in dir():
+    if "__file__" in globals():
         p = pathlib.Path(__file__).parent / name
         if p.exists():
             return str(p)
 
     for base in [pathlib.Path.cwd(), *pathlib.Path.cwd().parents]:
-        for rel in (".", "experiments/Kaushik"):
+        for rel in (".", "experiments/figures"):
             p = (base / rel / name).resolve()
             if p.exists():
                 return str(p)

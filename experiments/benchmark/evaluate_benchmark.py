@@ -1,3 +1,10 @@
+"""Run the SAE benchmark sweep over a feature distribution.
+
+Trains a grid of Matryoshka BatchTopK SAEs across sparsity levels (k) and
+nested width configurations, evaluating each on the benchmark's feature
+distribution and exporting the per-run results for downstream analysis.
+"""
+
 from itertools import product
 
 from sae_lens import (
@@ -43,7 +50,7 @@ benchmark.evaluate(
     distributions=[BenchmarkDistributionName.HIERARCHICAL_PAIRS],
     training_samples=15_000_000,
     verbose=True,
-    export_dir="experiments/benchmark/sweep-analysis/data/matryoshka_hierarchical_pairs",
+    export_dir="experiments/benchmark/sweep_analysis/data/matryoshka_hierarchical_pairs",
     device="cpu",
     n_seeds=1,
 )

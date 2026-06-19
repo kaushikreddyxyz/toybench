@@ -1,3 +1,11 @@
+"""Analyze the Matryoshka BatchTopK SAE benchmark sweep across feature distributions.
+
+Loads the aggregated sweep results and produces summary tables and plots of the
+recovery metrics (F1, MCC, precision, recall, L0, dead latents) as a function of
+the sparsity parameter k and the Matryoshka nesting depth, broken down per
+benchmark distribution.
+"""
+
 # %%
 import pandas as pd
 import plotly.express as px

@@ -1,3 +1,11 @@
+"""Train autoencoders on synthetic hierarchical feature data over a model grid.
+
+Builds a synthetic data distribution with Zipfian firing probabilities, linear
+magnitudes, low-rank correlations, and a mutually-exclusive feature hierarchy,
+then sweeps autoencoder type and feature count, fitting each model and saving
+the resulting grid for downstream embedding-geometry analysis.
+"""
+
 # %%
 from pathlib import Path
 
@@ -12,7 +20,7 @@ from occhio.distributions import (
 )
 from occhio.model_grid import Axis
 
-from ...utils import name_embedding_training
+from experiments.sae_training.utils import name_embedding_training
 
 # %%
 DEVICE = "cpu"

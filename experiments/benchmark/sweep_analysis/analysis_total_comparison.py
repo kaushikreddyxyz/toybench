@@ -1,3 +1,11 @@
+"""Cross-architecture comparison of the SAE benchmark sweep results.
+
+Loads the aggregated "_total" sweep results for each SAE architecture, selects
+the best-scoring configuration per architecture and benchmark, and visualizes the
+comparison across feature distributions via heatmaps, grouped bar charts, peak-L0
+strip plots, and per-benchmark win counts.
+"""
+
 # %%
 import pandas as pd
 import plotly.express as px

@@ -1,3 +1,10 @@
+"""Probe the HierarchicalSparse synthetic distribution and AE/SAE behaviour on it.
+
+Trains toy autoencoders over grids of the HierarchicalSparse distribution, sweeping
+feature density (p_base) and relative importance. Produces embedding plots, phase-change
+maps across the importance/density plane, and geometry plots for higher-dimensional sweeps.
+"""
+
 # %%
 import torch
 from occhio.autoencoder import TiedLinearRelu
@@ -88,38 +95,7 @@ fig.show()
 fig.write_image("phase_change_multi.png")
 
 # %%
-import numpy as np
-
-
-def get_weights_equal_map(original_grid, cached_grid, rtol=1e-2, atol=0.5):
-    org_models = original_grid.models.ravel()
-    cached_models = cached_grid.models.ravel()
-    n = min(len(org_models), len(cached_models))
-    bool_map = []
-    for i in range(n):
-        w_org = org_models[i].W.detach().cpu().numpy()
-        w_cached = cached_models[i].W.detach().cpu().numpy()
-        bool_map.append(np.allclose(w_org, w_cached, rtol=rtol, atol=atol))
-    return np.array(bool_map)
-
-
-weights_equal_map = get_weights_equal_map(
-    grid_phase, grid_phase_cached, rtol=1e-2, atol=0.5
-)
-print(weights_equal_map)
-
-print("First 5 model weights from grid_phase:")
-for i in range(5):
-    w = grid_phase.models.ravel()[i].W.detach().cpu().numpy()
-    print(f"grid_phase model {i} weights:\n{w}\n")
-
-print("First 5 model weights from grid_phase_cached:")
-for i in range(5):
-    w = grid_phase_cached.models.ravel()[i].W.detach().cpu().numpy()
-    print(f"grid_phase_cached model {i} weights:\n{w}\n")
-
-# %%
-# Exp 3 — Geometry: 100 features, 20 hidden (5:1), sweep p_base
+# Geometry: 100 features, 20 hidden (5:1), sweep p_base
 # Flat importance so geometry is driven by density alone
 N_FEATURES, N_HIDDEN = 100, 20
 

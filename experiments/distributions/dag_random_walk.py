@@ -1,14 +1,18 @@
 # %%
-"""TiedLinearRelu on CorrelatedPairs — basic experiment boilerplate."""
+"""Probe the DAG-random-walk-to-root synthetic feature distribution.
 
-from sae_lens import SAE
+Samples features from a DAG random walk, trains a tied-linear-ReLU toy
+autoencoder on them, and inspects the learned representation (feature norms,
+dimensionalities, collapse, correlation vs interference). A sparse autoencoder
+is then trained on the toy model's hidden activations and evaluated with
+standard recovery metrics (L0, MCC, F1, R-squared, purity).
+"""
 
 import torch
 import numpy as np
 import plotly.graph_objects as go
 import plotly.express as px
 from plotly.subplots import make_subplots
-import random
 
 from occhio.autoencoder import TiedLinearRelu
 from occhio.distributions import DAGRandomWalkToRoot
@@ -178,7 +182,7 @@ fig.update_yaxes(title_text="‖w‖", row=1, col=1)
 fig.update_yaxes(title_text="Dimensionality", row=1, col=2)
 fig.update_yaxes(title_text="b", row=1, col=3)
 fig.update_layout(
-    title=f"TiedLinearRelu — CorrelatedPairs (N={N_FEATURES}, D={D_HIDDEN})",
+    title=f"TiedLinearRelu — DAGRandomWalkToRoot (N={N_FEATURES}, D={D_HIDDEN})",
     height=400,
     width=1300,
 )

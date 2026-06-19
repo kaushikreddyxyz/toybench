@@ -1,5 +1,11 @@
 # %%
-"""Sweep all 8 tweak_bench distributions: train AE, threshold-sweep for best F1, report top-half F1."""
+"""Sweep across synthetic feature distributions to compare autoencoder recovery.
+
+For each distribution, train a tied-weight autoencoder on samples, then evaluate how
+well it recovers the active features: sweep activation thresholds to find the best F1,
+and report micro / macro / top-half F1 and the mean-max cosine similarity of the
+learned dictionary. Produces a summary table across all distributions.
+"""
 
 import random
 
@@ -254,5 +260,3 @@ if __name__ == "__main__":
             f"{r['f1_macro']:>9.4f} {r['top_half_f1']:>9.4f} {r['mmcs']:>7.4f}"
         )
     print(f"{'=' * 76}")
-
-# %%

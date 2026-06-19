@@ -669,5 +669,3 @@ fig_radar.update_layout(
     font=dict(size=13),
 )
 fig_radar.show()
-
-# %%

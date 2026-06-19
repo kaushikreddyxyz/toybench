@@ -525,8 +525,3 @@ print(model_ce.b)
 print(model_mse.W)
 print(model_mse.Z)
 print(model_mse.b)
-
-# %%
-
-
-# %%

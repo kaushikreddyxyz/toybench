@@ -1,8 +1,9 @@
 # %%
-"""F1 vs L0 sweep — 4 SAE architectures across 8 benchmark distributions.
+"""Plot the F1-vs-L0 sweep figure for SAE architectures across benchmark distributions.
 
-Data: experiments/Kaushik/hidden_200_l8_combined.csv
-Styling: publication-ready, Times New Roman.
+Loads a precomputed results CSV, aggregates scores over seeds per benchmark and SAE
+sweep point, and renders a multi-panel plotly figure comparing SAE architectures
+against an autoencoder baseline. Saves the figure to disk as PDF and SVG.
 """
 
 import plotly.graph_objects as go

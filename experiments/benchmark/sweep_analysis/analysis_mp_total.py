@@ -1,9 +1,16 @@
+"""Analyze the SAE benchmark sweep across feature distributions.
+
+Loads the aggregated sweep results and explores how detection metrics
+(F1, MCC, precision, recall) and sparsity (SAE L0 vs true L0) vary with the
+number of matching iterations for each feature distribution, producing summary
+tables and comparison plots.
+"""
+
 # %%
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
-from occhio.benchmark.configs import BenchmarkDistributionName
 
 # %%
 df = pd.read_parquet("data/mp_total/results.parquet")
@@ -17,8 +24,8 @@ for bench in df.index.get_level_values("benchmark").unique():
     best_mcc = group.loc[group["mcc"].idxmax()]
     print(
         f"{bench:25s} "
-        f"F1={best_f1['f1_score']:.4f} (k={best_f1['max_iterations']})  "
-        f"MCC={best_mcc['mcc']:.4f} (k={best_mcc['max_iterations']})"
+        f"F1={best_f1['f1_score']:.4f} (max_iterations={best_f1['max_iterations']})  "
+        f"MCC={best_mcc['mcc']:.4f} (max_iterations={best_mcc['max_iterations']})"
     )
 
 # %%

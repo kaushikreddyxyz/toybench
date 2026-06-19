@@ -1,3 +1,11 @@
+"""Analyse the SAE benchmark sweep for a given feature distribution.
+
+Loads a precomputed model grid of sparse autoencoders trained across a range of
+hyperparameters, evaluates them, and produces the benchmark plots and metric
+tables (classification metrics, sparsity/core metrics, F1 vs L0, feature
+similarity, and per-feature F1 distributions).
+"""
+
 # %%
 from pathlib import Path
 from experiments.sae_training.utils import name_sae_evaluation
@@ -70,7 +78,7 @@ plot_sae_f1_vs_l0(grid, slider_axes=(1,))
 plot_sae_metrics_summary(grid, slider_axes=(1,), height=800)
 
 # %%
-plot_sae_feature_similarity()(grid)
+plot_sae_feature_similarity(grid)
 
 # %%
 plot_sae_per_feature_f1(grid)

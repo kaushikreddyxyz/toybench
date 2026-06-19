@@ -1,9 +1,10 @@
 # %%
-"""Per-feature F1 and MCC vs feature index — 4 SAE architectures at L0=4 and L0=8.
+"""Plot per-feature reconstruction quality (F1 and MCC) against feature index.
 
-Layout: 1×4 (F1@L0=4, MCC@L0=4, F1@L0=8, MCC@L0=8).
+Loads a precomputed results CSV and produces a multi-panel plotly figure
+comparing SAE architectures across feature indices at the configured L0 targets.
 
-Data: experiments/Kaushik/zipfian_sorted_curves_l0_4_8.csv
+Data: experiments/figures/zipfian_sorted_curves_l0_4_8.csv
 """
 
 import os as _os
@@ -28,7 +29,7 @@ from _plot_style import (
 _csv_dir = (
     _pathlib.Path(__file__).parent.resolve()
     if "__file__" in dir()
-    else _pathlib.Path(_os.environ.get("PLOT_DIR", "experiments/Kaushik"))
+    else _pathlib.Path(_os.environ.get("PLOT_DIR", "experiments/figures"))
 )
 df = pd.read_csv(_csv_dir / "zipfian_sorted_curves_l0_4_8.csv")
 
@@ -224,6 +225,3 @@ _fd = fig_dir()
 fig.write_image(f"{_fd}/per_feature_zipfian.pdf")
 fig.write_image(f"{_fd}/per_feature_zipfian.svg")
 print(f"Saved to {_fd}/per_feature_zipfian.{{pdf,svg}}")
-
-
-# %%

@@ -1,5 +1,12 @@
 # %%
-"""TiedLinearRelu on CorrelatedPairs — basic experiment boilerplate."""
+"""Experiment on the HierarchicalPairs synthetic feature distribution.
+
+Trains a tied linear autoencoder to embed a hierarchically correlated,
+power-law-frequency feature distribution, then trains and evaluates several
+sparse autoencoders (L1, Matryoshka BatchTopK, BatchTopK) on its hidden
+activations. Produces diagnostic plots and recovery metrics (F1, MCC, R2,
+L0, dead latents) plus feature-absorption probes.
+"""
 
 from sae_lens import SAE
 
@@ -187,7 +194,7 @@ fig.update_xaxes(title_text="Feature index", row=1, col=2)
 fig.update_yaxes(title_text="‖w‖", row=1, col=1)
 fig.update_yaxes(title_text="Dimensionality", row=1, col=2)
 fig.update_layout(
-    title=f"TiedLinearRelu — CorrelatedPairs (N={N_FEATURES}, D={D_HIDDEN})",
+    title=f"TiedLinearRelu — HierarchicalPairs (N={N_FEATURES}, D={D_HIDDEN})",
     height=400,
     width=900,
 )

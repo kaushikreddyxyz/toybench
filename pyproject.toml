@@ -1,7 +1,7 @@
 [project]
 name = "toybench"
 version = "0.1.0"
-description = "Experiments and benchmarks for the Occhio paper"
+description = "Experiments and benchmark for the ToyBench paper"
 requires-python = ">=3.10"
 dependencies = [
     "occhio @ git+https://github.com/OliverSieweke/occhio",
@@ -20,9 +20,10 @@ dependencies = [
     "jupyterlab>=4.5.3",
 ]
 
-[build-system]
-requires = ["uv_build"]
-build-backend = "uv_build"
+[tool.uv]
+# This repository is a collection of experiment scripts, not an installable package,
+# so `uv sync` provisions the dependencies without building the project itself.
+package = false
 
 [dependency-groups]
 dev = [

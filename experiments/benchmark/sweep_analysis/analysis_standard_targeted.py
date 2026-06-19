@@ -1,3 +1,11 @@
+"""Analyze the SAE benchmark sweep results for a single feature distribution.
+
+Loads the standard targeted sweep results and produces plots relating SAE
+hyperparameters (L1 coefficient, effective sparsity) to recovery metrics
+(F1, MCC, precision, recall), to inspect how sweep settings affect benchmark
+performance.
+"""
+
 # %%
 import pandas as pd
 import plotly.express as px

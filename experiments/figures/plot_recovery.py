@@ -1,10 +1,9 @@
 # %%
-"""Recovery metrics: MCC, Dead Latents, Uniqueness vs L0 — 4 SAE architectures × 8 benchmarks.
+"""Recovery-metrics figure for sparse autoencoders.
 
-Layout: two stacked 3×4 blocks (rows=metrics, cols=distributions),
-with a spacer row between the two distribution groups.
-
-Data: experiments/Kaushik/hidden_200_l8_combined.csv
+Loads precomputed result CSVs and plots recovery metrics (MCC, dead latents,
+uniqueness) against sparsity (L0) across SAE architectures and distributions,
+laid out as stacked grids of square panels and saved as vector images.
 """
 
 import plotly.graph_objects as go
@@ -257,5 +256,3 @@ _fd = fig_dir()
 fig.write_image(f"{_fd}/recovery_metrics.pdf")
 fig.write_image(f"{_fd}/recovery_metrics.svg")
 print(f"Saved to {_fd}/recovery_metrics.{{pdf,svg}}")
-
-# %%

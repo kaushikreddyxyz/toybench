@@ -1,8 +1,7 @@
 # %%
 """
-I investigate the Random Walk to Root distribution,
-to see if it exhibits ocllapse.
-I also look at the AE representation of these distributions.
+Investigate the Random Walk to Root distribution to see if it exhibits
+collapse, and examine the autoencoder representation of these distributions.
 """
 
 # %%
@@ -147,5 +146,3 @@ fig.add_trace(
 emb = tm.W.detach().numpy()
 
 px.scatter(x=emb[0], y=emb[1], hover_name=list(range(emb.shape[1])))
-
-# %%

@@ -4,7 +4,7 @@
 Layout: two stacked 3×4 blocks (rows=metrics, cols=distributions),
 with a spacer row between the two distribution groups.
 
-Data: experiments/Kaushik/hidden_200_l8_combined.csv
+Data: experiments/figures/hidden_200_l8_combined.csv
 """
 
 import plotly.graph_objects as go
@@ -243,5 +243,3 @@ _fd = fig_dir()
 fig.write_image(f"{_fd}/detection_metrics.pdf")
 fig.write_image(f"{_fd}/detection_metrics.svg")
 print(f"Saved to {_fd}/detection_metrics.{{pdf,svg}}")
-
-# %%

@@ -1,8 +1,7 @@
 # %%
 """
-I investigate the Random Walk to Root distribution,
-to see if it exhibits ocllapse.
-I also look at the AE representation of these distributions.
+Investigate the Random Walk to Root distribution to see whether it exhibits
+collapse, and examine the autoencoder representation of these distributions.
 """
 
 # %%
@@ -13,7 +12,6 @@ from occhio.toy_model import ToyModel
 import torch
 from occhio.model_grid import ModelGrid, Axis
 import occhio.visualization as ov
-from importlib import reload
 
 # %%
 
@@ -73,6 +71,3 @@ ov.plot_geometry(mg[:, -1])  # ty:ignore[invalid-argument-type]
 
 # %%
 ov.plot_phase_change(mg, tracked_feature=40)
-
-
-# %%

@@ -249,5 +249,3 @@ fig.update_layout(
     yaxis_type="log",
 )
 fig.show()
-
-# %%

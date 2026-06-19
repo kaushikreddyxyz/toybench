@@ -1,3 +1,11 @@
+"""Analyze a targeted SAE benchmark sweep on a feature distribution.
+
+Loads the sweep results and explores how detection metrics (F1, MCC) vary
+across hyperparameters such as sparsity k and nesting depth. Produces
+marginal-effect box plots, interaction heatmaps, and metric-vs-k line plots
+to summarize the sweep for the focus distribution.
+"""
+
 # %%
 import pandas as pd
 import plotly.express as px

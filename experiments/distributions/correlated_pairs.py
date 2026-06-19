@@ -1,7 +1,11 @@
 # %%
-"""TiedLinearRelu on CorrelatedPairs — basic experiment boilerplate."""
+"""Trains a toy autoencoder on the CorrelatedPairs synthetic feature
+distribution, then fits a sparse autoencoder on its hidden activations.
 
-from sae_lens import SAE
+Probes how learned feature geometry (norms, dimensionalities, interference,
+collapse) relates to the underlying feature correlations, and evaluates SAE
+recovery via L0, R-squared, MCC, F1, and purity metrics.
+"""
 
 import torch
 import numpy as np

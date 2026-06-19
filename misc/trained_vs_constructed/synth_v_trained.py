@@ -1082,5 +1082,3 @@ for col in range(1, 5):
     fig.update_xaxes(title_text="Feature rank", row=1, col=col)
 style_fig(fig)
 fig.show()
-
-# %%

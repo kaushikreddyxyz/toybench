@@ -1,3 +1,7 @@
+"""Train and evaluate SAEs (standard and Matryoshka) on a toy model with
+correlated features, comparing classification metrics across the model grid.
+"""
+
 # %%
 import torch
 from occhio import ToyModel, ModelGrid
@@ -83,4 +87,3 @@ grid.evaluate_saes(verbose=True)
 # %%
 plot = SAEClassificationMetricsPlot(group_by="metric")  # plots all SAEs
 plot(grid, height=800)
-# %%

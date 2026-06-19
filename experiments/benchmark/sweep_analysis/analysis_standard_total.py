@@ -1,9 +1,15 @@
+"""Analyze the SAE benchmark sweep over the standard feature distributions.
+
+Loads the aggregated sweep results and explores how detection quality
+(F1, MCC, precision, recall) and sparsity (SAE L0 vs true L0) vary with the
+L1 coefficient across distributions, producing summary tables and plots.
+"""
+
 # %%
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
-from occhio.benchmark.configs import BenchmarkDistributionName
 
 # %%
 df = pd.read_parquet("data/standard_total/results.parquet")

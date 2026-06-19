@@ -22,8 +22,6 @@ from occhio.benchmark.utils import toy_model_from_benchmark
 from occhio.model_grid import Axis, ModelGrid
 from occhio.toy_model import SAEEntry, ToyModel
 
-# [2026-03-27 | OliverSieweke] TODO: make this a script
-
 
 @dataclass
 class EvaluationResult:
@@ -57,8 +55,8 @@ def evaluate(
         training_samples: Number of training samples per SAE.
         device: Device for training (e.g. "cpu", "mps", "cuda").
         verbose: Whether to show progress bars.
-        export_dir: If set, export results to this directory. The directory must not
-            already exist and be non-empty.
+        export_dir: If set, export results to this directory. It must either not exist
+            yet or be empty; a non-empty existing directory raises FileExistsError.
         n_loss_snapshots: If set, record the overall loss at this many evenly-spaced
             snapshots per SAE and include in the export. None (default) disables loss tracking.
         n_seeds: If set, sweep over this many seeds (0..n_seeds-1). None (default) runs
@@ -67,7 +65,6 @@ def evaluate(
     Returns:
         An EvaluationResult with the trained grid and a tidy DataFrame of SAE metrics.
     """
-    # [2026-04-02 | OliverSieweke] TODO: dryify
     if export_dir is not None:
         export_path = Path(export_dir)
         if export_path.exists() and any(export_path.iterdir()):
@@ -198,7 +195,6 @@ def _export_results(
     )
 
 
-# [2026-04-02 | OliverSieweke] TODO: check this
 def _build_run_info(
     grid: ModelGrid,
     training_samples: int,

@@ -1,10 +1,9 @@
 # %%
-"""Reconstruction metrics: R² and Shrinkage vs L0 — 4 SAE architectures × 8 benchmarks.
+"""Plot SAE reconstruction metrics (R² and shrinkage) as a function of L0.
 
-Layout: two stacked 2×4 blocks (rows=metrics, cols=distributions),
-with a spacer row between the two distribution groups.
-
-Data: experiments/Kaushik/hidden_200_l8_combined.csv
+Loads precomputed result CSVs and produces a paper figure comparing SAE
+architectures across benchmark distributions. The figure is laid out as two
+stacked metric-by-distribution blocks and saved as PDF and SVG.
 """
 
 import plotly.graph_objects as go
@@ -256,5 +255,3 @@ _fd = fig_dir()
 fig.write_image(f"{_fd}/reconstruction_metrics.pdf")
 fig.write_image(f"{_fd}/reconstruction_metrics.svg")
 print(f"Saved to {_fd}/reconstruction_metrics.{{pdf,svg}}")
-
-# %%

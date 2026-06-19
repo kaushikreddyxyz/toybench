@@ -1,3 +1,10 @@
+"""Analyze the SAE benchmark sweep across the feature distributions.
+
+Loads per-architecture sweep results and, for each distribution, plots the best
+F1 and MCC achievable at each L0 value per SAE architecture. Produces L0-vs-metric
+curves comparing the SAE architectures across distributions.
+"""
+
 # %% [markdown]
 # # L0 vs F1 / MCC curves across SAE architectures
 #

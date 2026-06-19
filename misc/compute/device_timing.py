@@ -137,5 +137,3 @@ for dist_dev, ae_dev, times in results:
 
 print("\nNote: 'async' < 'per-step' means the MPS speedup is partly an async")
 print("      queuing artefact, not purely faster compute per step.")
-
-# %%
