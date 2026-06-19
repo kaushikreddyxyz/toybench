@@ -1,15 +1,15 @@
 # %%
 """
-PowerLawDigraph – toy model experiment.
+PreferentialAttachment – toy model experiment.
 
-We train a TiedLinearRelu autoencoder on a power-law digraph distribution and
+We train a TiedLinearRelu autoencoder on a preferential attachment distribution and
 inspect how the learned geometry relates to graph structure (in-degree, cascade
 activation rates, etc.).
 """
 
 # %%
 from occhio import ToyModel
-from occhio.distributions import PowerLawDigraph
+from occhio.distributions import PreferentialAttachment
 from occhio.autoencoder import TiedLinearRelu
 from occhio.visualization.dynamic import plot_dynamic_scatter
 
@@ -32,7 +32,7 @@ gen.manual_seed(1)
 N_FEATURES = 200
 N_HIDDEN = 20
 
-dist = PowerLawDigraph(
+dist = PreferentialAttachment(
     n_features=N_FEATURES,
     alpha=2,
     p_edge=15 / N_FEATURES,

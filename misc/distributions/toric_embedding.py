@@ -1,12 +1,12 @@
 # %%
-"""Train TiedLinearRelu on a TorusDistribution and visualize the embedding space."""
+"""Train TiedLinearRelu on a ToricDistribution and visualize the embedding space."""
 
 import torch
 import plotly.express as px
 import plotly.graph_objects as go
 
 from occhio.autoencoder import TiedLinearRelu
-from occhio.distributions.manifold import TorusDistribution
+from occhio.distributions import ToricDistribution
 from occhio.toy_model import ToyModel
 
 # %%
@@ -15,13 +15,13 @@ gen = torch.Generator(DEVICE).manual_seed(42)
 
 n_features = 36  # 6x6 grid on T²
 length_scale = 0.8
-torus_dim = 2
+toric_dim = 2
 n_hidden = 3
 
-dist = TorusDistribution(
+dist = ToricDistribution(
     n_features,
     length_scale=length_scale,
-    torus_dim=torus_dim,
+    toric_dim=toric_dim,
     magnitude_range=(0.9, 1.0),
     generator=gen,
     device=DEVICE,

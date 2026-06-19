@@ -32,12 +32,12 @@ OCCHIO_HF_MODELS_REPO = "kaushikreddyxyz/toybench-models"
 class BenchmarkDistributionName(str, Enum):
     CORRELATED_PAIRS = "correlated_pairs"
     HIERARCHICAL_PAIRS = "hierarchical_pairs"
-    DAG_RANDOM_WALK = "dag_random_walk"
-    POWER_LAW_DIGRAPH = "power_law_digraph"
+    DEEP_HIERARCHY = "deep_hierarchy"
+    PREFERENTIAL_ATTACHMENT = "preferential_attachment"
     SIMPLICIAL_COMPLEX = "simplicial_complex"
-    SPARSE_UNIFORM = "sparse_uniform"
+    ZIPFIAN = "zipfian"
     SPHERICAL = "spherical"
-    TORUS = "torus"
+    TORIC = "toric"
 
 
 BenchmarkSAEsInput = (
@@ -224,7 +224,7 @@ def default_benchmark_saes() -> BenchmarkSAEsInput:
                 params={"max_iterations": 2},
             ),
         ],
-        BenchmarkDistributionName.DAG_RANDOM_WALK: [
+        BenchmarkDistributionName.DEEP_HIERARCHY: [
             SAEEntry(
                 sae=StandardTrainingSAE(
                     StandardTrainingSAEConfig(
@@ -261,7 +261,7 @@ def default_benchmark_saes() -> BenchmarkSAEsInput:
                 params={"max_iterations": 5},
             ),
         ],
-        BenchmarkDistributionName.POWER_LAW_DIGRAPH: [
+        BenchmarkDistributionName.PREFERENTIAL_ATTACHMENT: [
             SAEEntry(
                 sae=StandardTrainingSAE(
                     StandardTrainingSAEConfig(
@@ -335,7 +335,7 @@ def default_benchmark_saes() -> BenchmarkSAEsInput:
                 params={"max_iterations": 2},
             ),
         ],
-        BenchmarkDistributionName.SPARSE_UNIFORM: [
+        BenchmarkDistributionName.ZIPFIAN: [
             SAEEntry(
                 sae=StandardTrainingSAE(
                     StandardTrainingSAEConfig(
@@ -409,7 +409,7 @@ def default_benchmark_saes() -> BenchmarkSAEsInput:
                 params={"max_iterations": 2},
             ),
         ],
-        BenchmarkDistributionName.TORUS: [
+        BenchmarkDistributionName.TORIC: [
             SAEEntry(
                 sae=StandardTrainingSAE(
                     StandardTrainingSAEConfig(

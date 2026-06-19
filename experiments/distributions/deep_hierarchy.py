@@ -1,11 +1,11 @@
 # %%
-"""Power-law digraph synthetic feature distribution.
+"""Probe the Deep Hierarchy synthetic feature distribution.
 
-Defines a power-law digraph distribution of correlated features, trains a tied
-linear-ReLU toy autoencoder on it, and then trains an SAE on the autoencoder's
-hidden activations. Probes how the learned representation and the SAE behave on
-this distribution via feature norms/dimensionalities, collapse and interference
-diagnostics, and recovery metrics (L0, MCC, F1, R2, purity).
+Samples features from a deep hierarchy (DAG random walk to root), trains a tied-linear-ReLU toy
+autoencoder on them, and inspects the learned representation (feature norms,
+dimensionalities, collapse, correlation vs interference). A sparse autoencoder
+is then trained on the toy model's hidden activations and evaluated with
+standard recovery metrics (L0, MCC, F1, R-squared, purity).
 """
 
 import torch
@@ -15,7 +15,7 @@ import plotly.express as px
 from plotly.subplots import make_subplots
 
 from occhio.autoencoder import TiedLinearRelu
-from occhio.distributions import PowerLawDigraph
+from occhio.distributions import DAGRandomWalkToRoot
 from occhio.toy_model import ToyModel
 
 # --- Paper-quality plot defaults ---
@@ -62,12 +62,8 @@ BATCH_SIZE = 512
 # --- Distribution ---
 
 
-dist = PowerLawDigraph(
-    n_features=N_FEATURES,
-    p_active=4 / N_FEATURES,
-    alpha=0.75,
-    p_edge=4.4 / N_FEATURES,
-    p_child=(0.2, 0.6),
+dist = DAGRandomWalkToRoot(
+    n_features=N_FEATURES, p_edge=18 / N_FEATURES, beta=0.8, shrinking=True, n_firings=2
 )
 
 # Average L0
@@ -75,6 +71,27 @@ samples = dist.sample(100_000)
 mean_l0 = (samples > 0).float().sum(dim=-1).mean().item()
 std_l0 = (samples > 0).float().sum(dim=-1).std().item()
 print(f"Average L0: {mean_l0:.2f} +/- {std_l0:.2f}")
+
+# %%
+# --- Plot: Sorted feature firing probabilities ---
+firing_probs = (samples > 0).float().mean(dim=0).cpu().numpy()
+# firing_probs_sorted = np.sort(firing_probs)[::-1]
+
+fig_firing = go.Figure()
+fig_firing.add_trace(
+    go.Scatter(
+        x=np.arange(N_FEATURES),
+        y=firing_probs,
+        mode="lines",
+        name="Firing prob",
+    )
+)
+fig_firing.update_xaxes(title_text="Feature rank", **AXIS_STYLE)
+fig_firing.update_yaxes(title_text="P(active)", **AXIS_STYLE)
+fig_firing.update_layout(
+    title="Feature firing probabilities (sorted)", **LAYOUT_DEFAULTS
+)
+fig_firing.show()
 
 # %%
 # --- Train ---
@@ -89,46 +106,52 @@ losses, _ = tm.fit(N_EPOCHS, batch_size=BATCH_SIZE, verbose=True)
 px.line(losses)
 
 # %%
-# --- Autoencoder F1 (does the AE round-trip preserve feature activity?) ---
+# --- Autoencoder F1 (per-feature threshold sweep) ---
 with torch.no_grad():
-    ae_test_x = dist.sample(100_000).to(DEVICE)
+    ae_test_x = dist.sample(10_000).to(DEVICE)
     ae_test_xhat = tm.ae.decode(tm.ae.encode(ae_test_x))
 
-    gt_active_ae = ae_test_x > 0
-    pred_active_ae = ae_test_xhat > 0
+    thresholds = torch.linspace(0, 0.5, 50, device=DEVICE)  # (T,)
+    gt_active_ae = ae_test_x > 0  # (N, F)
 
-    tp_ae = (gt_active_ae & pred_active_ae).float().sum(dim=0)
-    fp_ae = (~gt_active_ae & pred_active_ae).float().sum(dim=0)
-    fn_ae = (gt_active_ae & ~pred_active_ae).float().sum(dim=0)
+    # (T, N, F): pred active per (threshold, sample, feature)
+    pred_active_t = ae_test_xhat.unsqueeze(0) > thresholds.view(-1, 1, 1)
 
-    prec_ae = tp_ae / (tp_ae + fp_ae + 1e-8)
-    rec_ae = tp_ae / (tp_ae + fn_ae + 1e-8)
-    f1_ae = 2 * prec_ae * rec_ae / (prec_ae + rec_ae + 1e-8)
+    tp_t = (gt_active_ae.unsqueeze(0) & pred_active_t).float().sum(dim=1)  # (T, F)
+    fp_t = (~gt_active_ae.unsqueeze(0) & pred_active_t).float().sum(dim=1)
+    fn_t = (gt_active_ae.unsqueeze(0) & ~pred_active_t).float().sum(dim=1)
 
-    tp_tot_ae = tp_ae.sum()
-    fp_tot_ae = fp_ae.sum()
-    fn_tot_ae = fn_ae.sum()
-    prec_micro_ae = (tp_tot_ae / (tp_tot_ae + fp_tot_ae + 1e-8)).item()
-    rec_micro_ae = (tp_tot_ae / (tp_tot_ae + fn_tot_ae + 1e-8)).item()
-    f1_micro_ae = (
-        2 * prec_micro_ae * rec_micro_ae / (prec_micro_ae + rec_micro_ae + 1e-8)
-    )
+    prec_t = tp_t / (tp_t + fp_t + 1e-8)
+    rec_t = tp_t / (tp_t + fn_t + 1e-8)
+    f1_t = 2 * prec_t * rec_t / (prec_t + rec_t + 1e-8)  # (T, F)
+
+    # Best threshold per feature (argmax over T axis)
+    f1_per_feat, best_t_idx = f1_t.max(dim=0)  # (F,), (F,)
+    best_thresholds = thresholds[best_t_idx]  # (F,)
+    f1_macro = f1_per_feat.mean().item()
+
+    feat_idx = torch.arange(ae_test_x.shape[1], device=DEVICE)
+    prec_macro = prec_t[best_t_idx, feat_idx].mean().item()
+    rec_macro = rec_t[best_t_idx, feat_idx].mean().item()
 
 print(
-    f"[AE round-trip] "
-    f"prec={prec_ae.mean():.4f}  rec={rec_ae.mean():.4f}  "
-    f"F1(macro)={f1_ae.mean().item():.4f}  F1(micro)={f1_micro_ae:.4f}"
+    f"[AE round-trip, per-feature thresholds] "
+    f"prec={prec_macro:.4f}  rec={rec_macro:.4f}  "
+    f"F1={f1_macro:.4f}"
+    f"\nthreshold stats: mean={best_thresholds.mean():.3f}  "
+    f"min={best_thresholds.min():.3f}  max={best_thresholds.max():.3f}"
 )
 
 # %%
-# --- Plot: Feature Norms and Feature Dimensionalities ---
+# --- Plot: Feature Norms, Dimensionalities, and Bias ---
 fn = tm.feature_norms.detach().cpu().numpy()
 fd = tm.feature_dimensionalities.detach().cpu().numpy()
+bias = tm.ae.get_parameter("b").detach().cpu().numpy()
 
 fig = make_subplots(
     rows=1,
-    cols=2,
-    subplot_titles=["Feature Norms", "Feature Dimensionalities"],
+    cols=3,
+    subplot_titles=["Feature Norms", "Feature Dimensionalities", "Bias"],
 )
 
 fig.add_trace(
@@ -146,15 +169,22 @@ fig.add_trace(
     row=1,
     col=2,
 )
+fig.add_trace(
+    go.Scatter(x=np.arange(N_FEATURES), y=bias, mode="lines", name="Bias"),
+    row=1,
+    col=3,
+)
 
 fig.update_xaxes(title_text="Feature index", row=1, col=1)
 fig.update_xaxes(title_text="Feature index", row=1, col=2)
+fig.update_xaxes(title_text="Feature index", row=1, col=3)
 fig.update_yaxes(title_text="‖w‖", row=1, col=1)
 fig.update_yaxes(title_text="Dimensionality", row=1, col=2)
+fig.update_yaxes(title_text="b", row=1, col=3)
 fig.update_layout(
-    title=f"TiedLinearRelu — PowerLawDigraph (N={N_FEATURES}, D={D_HIDDEN})",
+    title=f"TiedLinearRelu — Deep Hierarchy (N={N_FEATURES}, D={D_HIDDEN})",
     height=400,
-    width=900,
+    width=1300,
 )
 fig.show()
 
@@ -205,8 +235,8 @@ rows_i, rows_j = torch.triu_indices(N_FEATURES, N_FEATURES, offset=1)
 pair_corr = empirical_corr[rows_i, rows_j].numpy()
 pair_interf = interferences[rows_i, rows_j].numpy()
 
-_x = pair_corr[:100_000]
-_y = pair_interf[:100_000]
+_x = pair_corr[:200_000]
+_y = pair_interf[:200_000]
 _slope, _intercept = np.polyfit(_x, _y, 1)
 _resid = _y - (_slope * _x + _intercept)
 _ss_res = np.sum(_resid**2)
@@ -254,7 +284,7 @@ from scipy.optimize import linear_sum_assignment
 from occhio.sae.sae import SAESimple
 
 N_DICT = N_FEATURES // 2
-SAE_STEPS = 50_000
+SAE_STEPS = 15_000
 SAE_BATCH = 1024
 SAE_LR = 3e-4
 SAE_L1 = 0.35
@@ -271,74 +301,11 @@ def data_fn(n: int) -> torch.Tensor:
     return tm.ae.encode(x)
 
 
-HOOK_BATCH = 10_000
-HOOK_FREQ = 500
-
-
-def loss_hook(d):
-    sae = d["sae"]
-    sae.eval()
-    with torch.no_grad():
-        x = dist.sample(HOOK_BATCH).to(DEVICE)
-        h = tm.ae.encode(x)
-        x_hat, z = sae.forward(h)
-        val = sae.loss(h, x_hat, z).item()
-    sae.train()
-    return (d["step"], val)
-
-
-def f1_hook(d):
-    sae = d["sae"]
-    sae.eval()
-    with torch.no_grad():
-        x = dist.sample(HOOK_BATCH).to(DEVICE)
-        h = tm.ae.encode(x)
-        z = sae.encode(h)
-
-        D_h = tm.W.detach()
-        W_dec_t = sae.W_dec.detach().T
-        D_norm = D_h / D_h.norm(dim=0, keepdim=True).clamp(min=1e-8)
-        W_norm = W_dec_t / W_dec_t.norm(dim=0, keepdim=True).clamp(min=1e-8)
-        cos_sim = (D_norm.T @ W_norm).cpu().numpy()
-        feat_idx, dict_idx = linear_sum_assignment(-cos_sim)
-
-        gt = x[:, feat_idx] > 0
-        pred = z[:, dict_idx] > 0
-        tp = (gt & pred).float().sum(dim=0)
-        fp = (~gt & pred).float().sum(dim=0)
-        fn_ = (gt & ~pred).float().sum(dim=0)
-        prec = tp / (tp + fp + 1e-8)
-        rec = tp / (tp + fn_ + 1e-8)
-        val = (2 * prec * rec / (prec + rec + 1e-8)).mean().item()
-    sae.train()
-    return (d["step"], val)
-
-
-loss_history, f1_history = sae.train_sae(
-    data_fn=data_fn,
-    n_steps=SAE_STEPS,
-    batch_size=SAE_BATCH,
-    lr=SAE_LR,
-    hooks=[loss_hook, f1_hook],
-    hook_freq=HOOK_FREQ,
+sae_losses = sae.train_sae(
+    data_fn=data_fn, n_steps=SAE_STEPS, batch_size=SAE_BATCH, lr=SAE_LR
 )
 # %%
-loss_steps, loss_values = zip(*loss_history)
-f1_steps, f1_values = zip(*f1_history)
-fig_sae_curves = make_subplots(specs=[[{"secondary_y": True}]])
-fig_sae_curves.add_trace(
-    go.Scatter(x=loss_steps, y=loss_values, mode="lines+markers", name="loss"),
-    secondary_y=False,
-)
-fig_sae_curves.add_trace(
-    go.Scatter(x=f1_steps, y=f1_values, mode="lines+markers", name="F1"),
-    secondary_y=True,
-)
-fig_sae_curves.update_xaxes(title_text="training step", **AXIS_STYLE)
-fig_sae_curves.update_yaxes(title_text="loss", secondary_y=False, **AXIS_STYLE)
-fig_sae_curves.update_yaxes(title_text="F1", secondary_y=True, **AXIS_STYLE)
-fig_sae_curves.update_layout(title="SAE training curves", **LAYOUT_DEFAULTS)
-fig_sae_curves.show()
+px.line(sae_losses)
 
 # %%
 # --- SAE Metrics ---

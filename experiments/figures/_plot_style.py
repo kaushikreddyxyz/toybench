@@ -54,25 +54,25 @@ def fig_dir() -> str:
 # ---------------------------------------------------------------------------
 
 BENCHMARK_DISPLAY = {
-    "SPARSE_UNIFORM": "Zipfian",
+    "ZIPFIAN": "Zipfian",
     "CORRELATED_PAIRS": "Correlated Pairs",
     "HIERARCHICAL_PAIRS": "Hierarchical Pairs",
-    "POWER_LAW_DIGRAPH": "Preferential Attachment",
-    "DAG_RANDOM_WALK": "Deep Hierarchy",
+    "PREFERENTIAL_ATTACHMENT": "Preferential Attachment",
+    "DEEP_HIERARCHY": "Deep Hierarchy",
     "SIMPLICIAL_COMPLEX": "Simplicial Complex",
     "SPHERICAL": "Spherical",
-    "TORUS": "Torus",
+    "TORIC": "Toric",
 }
 
 BENCHMARK_ORDER = [
-    "SPARSE_UNIFORM",
+    "ZIPFIAN",
     "CORRELATED_PAIRS",
     "HIERARCHICAL_PAIRS",
-    "POWER_LAW_DIGRAPH",
-    "DAG_RANDOM_WALK",
+    "PREFERENTIAL_ATTACHMENT",
+    "DEEP_HIERARCHY",
     "SIMPLICIAL_COMPLEX",
     "SPHERICAL",
-    "TORUS",
+    "TORIC",
 ]
 
 # Split into two groups of 4 for the two-panel layouts
@@ -106,14 +106,14 @@ _LEGEND_PAD = "&nbsp;" * 10
 # ---------------------------------------------------------------------------
 
 AE_BASELINES = {
-    "SPARSE_UNIFORM": 0.9803585410118103,
+    "ZIPFIAN": 0.9803585410118103,
     "CORRELATED_PAIRS": 0.9804293513298035,
     "HIERARCHICAL_PAIRS": 0.9843034148216248,
-    "POWER_LAW_DIGRAPH": 0.9646085500717163,
-    "DAG_RANDOM_WALK": 0.9777095317840576,
+    "PREFERENTIAL_ATTACHMENT": 0.9646085500717163,
+    "DEEP_HIERARCHY": 0.9777095317840576,
     "SIMPLICIAL_COMPLEX": 0.9962378740310669,
     "SPHERICAL": 0.9793679714202881,
-    "TORUS": 0.978403627872467,
+    "TORIC": 0.978403627872467,
 }
 
 # ---------------------------------------------------------------------------

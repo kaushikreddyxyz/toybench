@@ -15,10 +15,10 @@ import torch
 from occhio.autoencoder import TiedLinearRelu
 from occhio.distributions import (
     DAGRandomWalkToRoot,
-    PowerLawDigraph,
+    PreferentialAttachment,
     SimplicialComplexDistribution,
     SphericalDistribution,
-    TorusDistribution,
+    ToricDistribution,
 )
 from occhio.distributions.correlated import CorrelatedPairs, HierarchicalPairs
 from occhio.distributions.sparse import SparseUniform
@@ -37,7 +37,7 @@ N_THRESHOLDS = 101
 
 
 # ── Distribution factories ───────────────────────────────────────────
-def make_sparse_uniform() -> SparseUniform:
+def make_zipfian() -> SparseUniform:
     high = 0.3
     low = 1.28 / N_FEATURES
     alpha = np.log(high / low) / np.log(N_FEATURES)
@@ -69,8 +69,8 @@ def make_hierarchical_pairs() -> HierarchicalPairs:
     )
 
 
-def make_digraph() -> PowerLawDigraph:
-    return PowerLawDigraph(
+def make_preferential_attachment() -> PreferentialAttachment:
+    return PreferentialAttachment(
         n_features=N_FEATURES,
         p_active=3.3 / N_FEATURES,
         alpha=1,
@@ -79,7 +79,7 @@ def make_digraph() -> PowerLawDigraph:
     )
 
 
-def make_rwtr() -> DAGRandomWalkToRoot:
+def make_deep_hierarchy() -> DAGRandomWalkToRoot:
     return DAGRandomWalkToRoot(
         n_features=N_FEATURES, p_edge=50 / N_FEATURES, beta=0.8, shrinking=True
     )
@@ -119,24 +119,24 @@ def make_spherical() -> SphericalDistribution:
     )
 
 
-def make_torus() -> TorusDistribution:
-    return TorusDistribution(
+def make_toric() -> ToricDistribution:
+    return ToricDistribution(
         n_features=N_FEATURES,
         length_scale=0.669,
-        torus_dim=4,
+        toric_dim=4,
         magnitude_range=(0.5, 1.0),
     )
 
 
 DISTRIBUTIONS: dict[str, callable] = {
-    "SparseUniform": make_sparse_uniform,
+    "Zipfian": make_zipfian,
     "CorrelatedPairs": make_correlated_pairs,
     "HierarchicalPairs": make_hierarchical_pairs,
-    "PowerLawDigraph": make_digraph,
-    "DAGRandomWalkToRoot": make_rwtr,
+    "PreferentialAttachment": make_preferential_attachment,
+    "DeepHierarchy": make_deep_hierarchy,
     "SimplicialComplex": make_simplicial_complex,
     "Spherical": make_spherical,
-    "Torus": make_torus,
+    "Toric": make_toric,
 }
 
 

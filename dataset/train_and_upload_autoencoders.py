@@ -45,14 +45,14 @@ BRANDING = (
 )
 
 DISTRIBUTIONS = [
-    "sparse_uniform",
+    "zipfian",
     "correlated_pairs",
     "hierarchical_pairs",
-    "power_law_digraph",
-    "dag_random_walk",
+    "preferential_attachment",
+    "deep_hierarchy",
     "simplicial_complex",
     "spherical",
-    "torus",
+    "toric",
 ]
 
 # --- Auth ---

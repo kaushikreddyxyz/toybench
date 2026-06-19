@@ -32,7 +32,7 @@ import time
 import torch
 
 from occhio.autoencoder import TiedLinearRelu
-from occhio.distributions import PowerLawDigraph
+from occhio.distributions import PreferentialAttachment
 from occhio.toy_model import ToyModel
 
 # %% ── Config ────────────────────────────────────────────────────────────────────
@@ -54,7 +54,7 @@ combinations = [(d, a) for d in DEVICES for a in DEVICES]
 
 
 def make_tm(dist_device: str, ae_device: str) -> ToyModel:
-    dist = PowerLawDigraph(N_FEATURES, device=dist_device)
+    dist = PreferentialAttachment(N_FEATURES, device=dist_device)
     ae = TiedLinearRelu(N_FEATURES, N_HIDDEN, device=ae_device)
     return ToyModel(distribution=dist, ae=ae)
 

@@ -1,8 +1,8 @@
 # %%
 """
-PowerLawDigraph – toy model experiment.
+PreferentialAttachment – toy model experiment.
 
-We train a TiedLinearRelu autoencoder on a power-law digraph distribution and
+We train a TiedLinearRelu autoencoder on a preferential attachment distribution and
 inspect how the learned geometry relates to graph structure (in-degree, cascade
 activation rates, etc.).
 """
@@ -10,7 +10,7 @@ activation rates, etc.).
 # %%
 from occhio import ToyModel
 from occhio.model_grid import ModelGrid, Axis, TrainingAxis
-from occhio.distributions import PowerLawDigraph
+from occhio.distributions import PreferentialAttachment
 from occhio.autoencoder import TiedLinearRelu
 import occhio.visualization as ov
 
@@ -28,7 +28,7 @@ def create_model(params):
     N_FEATURES = 20
     N_HIDDEN = 4
 
-    dist = PowerLawDigraph(
+    dist = PreferentialAttachment(
         n_features=N_FEATURES,
         alpha=2,
         p_edge=0.20,
@@ -107,7 +107,7 @@ node_trace = go.Scatter(
 fig = go.Figure(
     data=[node_trace],
     layout=go.Layout(
-        title="PowerLawDigraph structure",
+        title="PreferentialAttachment structure",
         showlegend=False,
         hovermode="closest",
         annotations=annotations,

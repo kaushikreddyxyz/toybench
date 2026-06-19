@@ -18,10 +18,10 @@ from occhio.distributions.correlated import CorrelatedPairs, HierarchicalPairs
 from occhio.distributions.sparse import SparseUniform
 from occhio.distributions import (
     DAGRandomWalkToRoot,
-    PowerLawDigraph,
+    PreferentialAttachment,
     SimplicialComplexDistribution,
     SphericalDistribution,
-    TorusDistribution,
+    ToricDistribution,
 )
 from occhio.toy_model import ToyModel
 
@@ -80,7 +80,7 @@ LAYOUT_DEFAULTS = dict(
 
 
 # --- Distribution factories ---
-def make_sparse_unif():
+def make_zipfian():
     high = 0.3
     low = 1.28 / N_FEATURES
     alpha = np.log(high / low) / np.log(N_FEATURES)
@@ -123,7 +123,7 @@ def make_hierarchical_pairs():
     )
 
 
-def make_RWTR():
+def make_deep_hierarchy():
     return DAGRandomWalkToRoot(
         n_features=N_FEATURES,
         p_edge=50 / N_FEATURES,
@@ -133,8 +133,8 @@ def make_RWTR():
     )
 
 
-def make_digraph():
-    return PowerLawDigraph(
+def make_preferential_attachment():
+    return PreferentialAttachment(
         n_features=N_FEATURES,
         p_active=3.3 / N_FEATURES,
         alpha=1,
@@ -180,11 +180,11 @@ def make_spherical():
     )
 
 
-def make_torus():
-    return TorusDistribution(
+def make_toric():
+    return ToricDistribution(
         n_features=N_FEATURES,
         length_scale=0.669,
-        torus_dim=4,
+        toric_dim=4,
         magnitude_range=(0.5, 1.0),
         generator=_dist_generator(),
     )
@@ -193,14 +193,14 @@ def make_torus():
 N_PAIRS = 200_000
 
 EXPERIMENTS = [
-    ("sparse_unif", make_sparse_unif, 20_000),
+    ("zipfian", make_zipfian, 20_000),
     ("correlated_pairs", make_correlated_pairs, 25_000),
     ("hierarchical_pairs", make_hierarchical_pairs, 25_000),
-    ("RWTR", make_RWTR, 20_000),
-    ("digraph", make_digraph, 20_000),
+    ("deep_hierarchy", make_deep_hierarchy, 20_000),
+    ("preferential_attachment", make_preferential_attachment, 20_000),
     ("simplicial_complex", make_simplicial_complex, 20_000),
     ("spherical", make_spherical, 25_000),
-    ("torus", make_torus, 25_000),
+    ("toric", make_toric, 25_000),
 ]
 
 

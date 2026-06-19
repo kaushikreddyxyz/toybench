@@ -1,10 +1,11 @@
 # %%
-"""Probe the torus synthetic feature distribution.
+"""Probe the Zipfian synthetic feature distribution.
 
-Trains a tied-weight ReLU autoencoder (toy model) on features drawn from a
-torus distribution, then trains a sparse autoencoder on its hidden activations.
-Reports recovery metrics (round-trip F1, MCC, L0, R^2, purity) and produces
-diagnostic plots of feature geometry, collapse, and correlation vs. interference.
+Trains a tied linear ReLU autoencoder on Zipfian features (occhio's SparseUniform
+with power-law activation probabilities), then fits
+both a standard and a Matryoshka SAE on the learned representations. Produces
+per-feature reconstruction/F1 diagnostics, feature-collapse and correlation-vs-
+interference plots, and SAE recovery metrics (L0, MCC, F1, R2, purity).
 """
 
 import torch
@@ -14,8 +15,8 @@ import plotly.express as px
 from plotly.subplots import make_subplots
 
 from occhio.autoencoder import TiedLinearRelu
-from occhio.distributions import TorusDistribution
-from occhio.toy_model import ToyModel
+from occhio.distributions.sparse import SparseUniform
+from occhio.toy_model import SAEEntry, ToyModel
 
 # --- Paper-quality plot defaults ---
 FONT = dict(family="Times New Roman, serif", size=24, color="#333333")
@@ -54,19 +55,18 @@ DEVICE = "mps"
 SEED = 42
 N_FEATURES = 1296
 D_HIDDEN = 200
-N_EPOCHS = 25_000
+N_EPOCHS = 50_000
 BATCH_SIZE = 512
 
 # %%
 # --- Distribution ---
+high = 0.5
+low = 2.0 / N_FEATURES
+alpha = np.log(high / low) / np.log(N_FEATURES)
+print(f"{alpha=}")
+firing_probs = [high / (i + 1) ** alpha for i in range(N_FEATURES)]
 
-
-dist = TorusDistribution(
-    n_features=N_FEATURES,
-    length_scale=0.752,
-    torus_dim=4,
-    magnitude_range=(0.5, 1.0),
-)
+dist = SparseUniform(N_FEATURES, p_active=firing_probs, device=DEVICE)
 
 # Average L0
 samples = dist.sample(100_000)
@@ -77,14 +77,39 @@ print(f"Average L0: {mean_l0:.2f} +/- {std_l0:.2f}")
 # %%
 # --- Train ---
 gen = torch.Generator(DEVICE).manual_seed(SEED)
-ae = TiedLinearRelu(N_FEATURES, D_HIDDEN, device=DEVICE, generator=gen)
+ae = TiedLinearRelu(
+    N_FEATURES,
+    D_HIDDEN,
+    device=DEVICE,
+    generator=gen,
+)
 tm = ToyModel(distribution=dist, ae=ae, device=DEVICE)
 
 losses, _ = tm.fit(N_EPOCHS, batch_size=BATCH_SIZE, verbose=True)
 
 # %%
-# --- Plot losses ---
-px.line(losses)
+# --- Plot: Per-feature reconstruction loss ---
+with torch.no_grad():
+    recon_x = dist.sample(100_000).to(DEVICE)
+    recon_xhat = tm.ae.decode(tm.ae.encode(recon_x))
+    per_feature_mse = (recon_xhat - recon_x).abs().mean(dim=0).cpu().numpy()
+
+fig_recon = go.Figure()
+fig_recon.add_trace(
+    go.Scatter(
+        x=np.arange(N_FEATURES),
+        y=per_feature_mse,
+        mode="lines",
+        name="MSE",
+    )
+)
+fig_recon.update_xaxes(title_text="Feature index", **AXIS_STYLE)
+fig_recon.update_yaxes(title_text="MSE", **AXIS_STYLE)
+fig_recon.update_layout(
+    title="Per-feature reconstruction loss",
+    **LAYOUT_DEFAULTS,
+)
+fig_recon.show()
 
 # %%
 # --- Autoencoder F1 (does the AE round-trip preserve feature activity?) ---
@@ -119,6 +144,18 @@ print(
 )
 
 # %%
+# --- Plot: Per-feature AE F1 score ---
+f1_ae_np = f1_ae.cpu().numpy()
+fig_ae_f1 = go.Figure()
+fig_ae_f1.add_trace(
+    go.Scatter(x=np.arange(N_FEATURES), y=f1_ae_np, mode="lines", name="F1")
+)
+fig_ae_f1.update_xaxes(title_text="Feature index", **AXIS_STYLE)
+fig_ae_f1.update_yaxes(title_text="F1 score", range=[0, 1.05], **AXIS_STYLE)
+fig_ae_f1.update_layout(title="Per-feature AE round-trip F1", **LAYOUT_DEFAULTS)
+fig_ae_f1.show()
+
+# %%
 # --- Plot: Feature Norms and Feature Dimensionalities ---
 fn = tm.feature_norms.detach().cpu().numpy()
 fd = tm.feature_dimensionalities.detach().cpu().numpy()
@@ -150,12 +187,11 @@ fig.update_xaxes(title_text="Feature index", row=1, col=2)
 fig.update_yaxes(title_text="‖w‖", row=1, col=1)
 fig.update_yaxes(title_text="Dimensionality", row=1, col=2)
 fig.update_layout(
-    title=f"TiedLinearRelu — TorusDistribution (N={N_FEATURES}, D={D_HIDDEN})",
+    title=f"TiedLinearRelu — Zipfian (N={N_FEATURES}, D={D_HIDDEN})",
     height=400,
     width=900,
 )
 fig.show()
-
 
 # %%
 # --- Feature-collapse check ---
@@ -193,7 +229,6 @@ fig_gram.update_layout(**LAYOUT_DEFAULTS)
 fig_gram.update_xaxes(**AXIS_STYLE)
 fig_gram.update_yaxes(type="log", **AXIS_STYLE)
 fig_gram.show()
-
 
 # %%
 # --- Plot: Empirical correlation vs interference ---
@@ -255,13 +290,13 @@ N_DICT = N_FEATURES // 2
 SAE_STEPS = 15_000
 SAE_BATCH = 1024
 SAE_LR = 3e-4
-SAE_L1 = 0.35
+SAE_L1 = 0.3
 
 sae_gen = torch.Generator().manual_seed(4)
 
-sae = SAESimple(n_latent=D_HIDDEN, n_dict=N_DICT, l1_coef=SAE_L1, device=DEVICE).to(
-    DEVICE
-)
+sae = SAESimple(
+    n_latent=D_HIDDEN, n_dict=N_DICT, l1_coef=SAE_L1, aux_k=True, device=DEVICE
+).to(DEVICE)
 
 
 def data_fn(n: int) -> torch.Tensor:
@@ -272,8 +307,6 @@ def data_fn(n: int) -> torch.Tensor:
 sae_losses = sae.train_sae(
     data_fn=data_fn, n_steps=SAE_STEPS, batch_size=SAE_BATCH, lr=SAE_LR
 )
-# %%
-px.line(sae_losses)
 
 # %%
 # --- SAE Metrics ---
@@ -328,7 +361,9 @@ with torch.no_grad():
     diag_sum = sum(sae_acts_matched[i, i] for i in range(n_matched))
     total_sum = sae_acts_matched.sum()
     purity = diag_sum / total_sum if total_sum > 0 else 0.0
+
 print(f"L1={SAE_L1}, batch={SAE_BATCH}, LR={SAE_LR}")
+print(f"prec={prec.mean():.4f}, reca={rec.mean():.4f}")
 print(f"L0={l0:.1f}  MCC={mcc:.4f}  F1={f1:.4f}  R²={r2:.4f}  Purity={purity:.4f}")
 
 # %%
@@ -347,3 +382,80 @@ px.imshow(
 ).show()
 
 # %%
+# --- Matryoshka SAE Training (via SAELens) ---
+from sae_lens import (
+    MatryoshkaBatchTopKTrainingSAE,
+    MatryoshkaBatchTopKTrainingSAEConfig,
+)
+
+# Nested cumulative widths; final width must equal d_sae.
+MATRYOSHKA_WIDTHS = [N_DICT // 8, N_DICT // 4, N_DICT // 2, N_DICT]
+MATRYOSHKA_K = max(1, int(round(mean_l0)))
+MATRYOSHKA_TRAIN_SAMPLES = SAE_STEPS * SAE_BATCH
+
+# Build on CPU first: SAELens registers `topk_threshold` as float64, which MPS
+# rejects. We downcast that buffer to float32 before moving to the target device.
+matryoshka_cfg = MatryoshkaBatchTopKTrainingSAEConfig(
+    d_in=D_HIDDEN,
+    d_sae=N_DICT,
+    matryoshka_widths=MATRYOSHKA_WIDTHS,
+    k=MATRYOSHKA_K,
+    device="cpu",
+)
+matryoshka_sae = MatryoshkaBatchTopKTrainingSAE(matryoshka_cfg)
+matryoshka_sae.topk_threshold = matryoshka_sae.topk_threshold.to(torch.float32)
+matryoshka_sae.to(DEVICE)
+
+tm.train_saes(
+    [SAEEntry(sae=matryoshka_sae, type="Matryoshka", label="matryoshka")],
+    training_samples=MATRYOSHKA_TRAIN_SAMPLES,
+    batch_size=SAE_BATCH,
+    lr=SAE_LR,
+    verbose=True,
+)
+tm.evaluate_saes(["matryoshka"], num_samples=50_000, verbose=True)
+
+print(f"Matryoshka widths={MATRYOSHKA_WIDTHS}, k={MATRYOSHKA_K}")
+print(f"F1 = {tm.saes_f1_score['matryoshka']:.4f}")
+print(f"MCC = {tm.saes_mcc['matryoshka']:.4f}")
+print(f"L0 = {tm.saes_l0['matryoshka']:.2f}")
+print(f"R² = {tm.saes_explained_variance['matryoshka']:.4f}")
+
+# %%
+# --- Matryoshka SAE Metrics (computed by hand, no abs in MCC) ---
+with torch.no_grad():
+    test_x_m = dist.sample(50_000).to(DEVICE)
+    test_hidden_m = tm.ae.encode(test_x_m)
+    test_z_m = matryoshka_sae.encode(test_hidden_m)
+    test_recon_m = matryoshka_sae.decode(test_z_m)
+
+    # L0
+    l0_m = (test_z_m > 0).float().sum(dim=-1).mean().item()
+
+    # R² (explained variance)
+    total_var_m = test_hidden_m.var(dim=0).sum().item()
+    residual_var_m = (test_hidden_m - test_recon_m).var(dim=0).sum().item()
+    r2_m = 1 - residual_var_m / total_var_m
+
+    # MCC matching (cosine similarity, NO abs)
+    D_m = tm.W.detach()  # (D_HIDDEN, N_FEATURES)
+    W_dec_t_m = matryoshka_sae.W_dec.detach().T  # (D_HIDDEN, N_DICT)
+    D_norm_m = D_m / D_m.norm(dim=0, keepdim=True).clamp(min=1e-8)
+    W_norm_m = W_dec_t_m / W_dec_t_m.norm(dim=0, keepdim=True).clamp(min=1e-8)
+    cos_sim_m = (D_norm_m.T @ W_norm_m).cpu().numpy()  # (N_FEATURES, N_DICT)
+
+    feat_idx_m, dict_idx_m = linear_sum_assignment(-cos_sim_m)
+    mcc_m = float(cos_sim_m[feat_idx_m, dict_idx_m].mean())
+
+    # F1 (detection)
+    gt_active_m = test_x_m[:, feat_idx_m] > 0
+    pred_active_m = test_z_m[:, dict_idx_m] > 0
+    tp_m = (gt_active_m & pred_active_m).float().sum(dim=0)
+    fp_m = (~gt_active_m & pred_active_m).float().sum(dim=0)
+    fn_m = (gt_active_m & ~pred_active_m).float().sum(dim=0)
+    prec_m = tp_m / (tp_m + fp_m + 1e-8)
+    rec_m = tp_m / (tp_m + fn_m + 1e-8)
+    f1_m = (2 * prec_m * rec_m / (prec_m + rec_m + 1e-8)).mean().item()
+
+print(f"[Matryoshka, by hand] prec={prec_m.mean():.4f}, reca={rec_m.mean():.4f}")
+print(f"L0={l0_m:.1f}  MCC={mcc_m:.4f}  F1={f1_m:.4f}  R²={r2_m:.4f}")

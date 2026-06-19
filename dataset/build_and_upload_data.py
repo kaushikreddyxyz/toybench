@@ -3,7 +3,7 @@
 Generate & Upload Sample Datasets to HuggingFace.
 
 For each of the eight feature distributions (defined as individual ``# %%`` cells below):
-1. Create the distribution (N=1296 features, 6^4 for torus compatibility)
+1. Create the distribution (N=1296 features, 6^4 for toric compatibility)
 2. Sample 200K points in chunks (CPU-saved to avoid MPS corruption)
 3. Upload samples.safetensors + samples.json to HuggingFace
 
@@ -28,15 +28,15 @@ from occhio.distributions import (
     CorrelatedPairs,
     DAGRandomWalkToRoot,
     HierarchicalPairs,
-    PowerLawDigraph,
+    PreferentialAttachment,
     SimplicialComplexDistribution,
     SphericalDistribution,
     SparseUniform,
-    TorusDistribution,
+    ToricDistribution,
 )
 
 # --- Constants ---
-N_FEAT = 6**4  # 1296 — 4th power for TorusDistribution(torus_dim=4)
+N_FEAT = 6**4  # 1296 — 4th power for ToricDistribution(toric_dim=4)
 N_SAMPLES = 200_000
 DEVICE = "mps"
 SAMPLE_CHUNK = 50_000
@@ -165,10 +165,10 @@ dist = SparseUniform(
     generator=dist_gen,
 )
 upload_samples(
-    "sparse_uniform",
+    "zipfian",
     dist,
     description=(
-        "Sparse uniform distribution with zipfian (power-law) activation frequencies. "
+        "Zipfian distribution with power-law activation frequencies. "
         "Each feature fires independently; feature i fires with probability "
         "p_active[i] = high / (i+1)^alpha, where alpha = ln(high/low) / ln(N) "
         "gives a smooth decay from high=0.5 to low=2/N. "
@@ -234,11 +234,11 @@ upload_samples(
 )
 
 # %%
-# --- PowerLawDigraph ---
+# --- PreferentialAttachment ---
 dist_gen = torch.Generator(DEVICE)
 dist_gen.manual_seed(DIST_SEED)
 
-dist = PowerLawDigraph(
+dist = PreferentialAttachment(
     n_features=N_FEAT,
     p_active=4 / N_FEAT,
     alpha=0.75,
@@ -248,10 +248,10 @@ dist = PowerLawDigraph(
     generator=dist_gen,
 )
 upload_samples(
-    "power_law_digraph",
+    "preferential_attachment",
     dist,
     description=(
-        "Power-law digraph distribution. Features are nodes of a randomly sampled "
+        "Preferential attachment distribution. Features are nodes of a randomly sampled "
         "weighted directed graph with power-law in-degree (alpha=0.75). Sampling is "
         "two-step: (1) each feature fires independently with p_active=4/N, "
         "then (2) each fired feature cascades to its out-neighbors via Noisy-OR "
@@ -275,10 +275,10 @@ dist = DAGRandomWalkToRoot(
     generator=dist_gen,
 )
 upload_samples(
-    "dag_random_walk",
+    "deep_hierarchy",
     dist,
     description=(
-        "DAG random-walk-to-root distribution. Features are nodes of a randomly "
+        "Deep hierarchy distribution (DAG random-walk-to-root). Features are nodes of a randomly "
         "sampled DAG (p_edge=18/N). To generate a sample, n_firings=2 nodes are "
         "chosen uniformly at random, each walks upward to a root node, "
         "activating all nodes along the path. beta=0.8 controls value decay per "
@@ -361,23 +361,23 @@ upload_samples(
 )
 
 # %%
-# --- TorusDistribution ---
+# --- ToricDistribution ---
 dist_gen = torch.Generator(DEVICE)
 dist_gen.manual_seed(DIST_SEED)
 
-dist = TorusDistribution(
+dist = ToricDistribution(
     n_features=N_FEAT,
     length_scale=0.752,
-    torus_dim=4,
+    toric_dim=4,
     magnitude_range=(0.5, 1.0),
     device=DEVICE,
     generator=dist_gen,
 )
 upload_samples(
-    "torus",
+    "toric",
     dist,
     description=(
-        "Torus distribution. Features are placed on a uniform 6x6x6x6 grid on "
+        "Toric distribution. Features are placed on a uniform 6x6x6x6 grid on "
         "T^4 (the 4-torus = S^1 x S^1 x S^1 x S^1, hence N=6^4=1296 features). "
         "Each sample picks a random point on the torus and magnitude "
         "m ~ Uniform(0.5, 1.0); features activate via a cosine bump using "
