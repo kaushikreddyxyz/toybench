@@ -11,10 +11,13 @@ isolate failure modes invisible to aggregate metrics.
 
 The benchmark is built on the [occhio](https://github.com/OliverSieweke/occhio) library.
 
-## Installation
+## Installation and Setup
 
 ```bash
+git clone http://github.com/kaushikreddyxyz/toybench.git
+cd toy toybench
 uv sync
+source .venv/bin/activate
 ```
 
 Requires Python ≥ 3.10 (developed on 3.12). This installs `occhio` and the other dependencies.
